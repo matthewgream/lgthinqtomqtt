@@ -1,0 +1,16 @@
+[Unit]
+Description=lgthinqtomqtt - LG ThinQ appliances (fridge, freezer) to MQTT and back
+After=network-online.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/lgthinqtomqtt
+ExecStart=/opt/lgthinqtomqtt/.venv/bin/python -u /opt/lgthinqtomqtt/lgthinqtomqtt.py --config /etc/default/lgthinqtomqtt
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
