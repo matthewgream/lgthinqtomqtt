@@ -1,2 +1,4 @@
 .venv/
 __pycache__/
+# the ThinQ v2 client (wideq), kept for a possible retry of vacation mode - not part of the bridge
+vendor/
