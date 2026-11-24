@@ -16,8 +16,8 @@
 #   <topic>/request          {"device":"fridge","target":5} (°C; "location" where there's more than one), {"device":"freezer","express":true},
 #                            {"device":"fridge","vacation":true}
 #
-# Vacation mode (LG's "eco friendly") can't be set through the official API (NOT_PROVIDED_FEATURE): a vacation request is refused
-# until the older ThinQ v2 API is set up for it.
+# Vacation mode (LG's "eco friendly") can't be set through the official API (NOT_PROVIDED_FEATURE), and LG refuses it through its
+# older ThinQ v2 API too: a vacation request is refused, and vacation is switched in the app.
 #
 # Settings: a key=value config file (--config <file>, default lgthinqtomqtt.cfg), each also a --key value flag:
 #   mqtt-server=mqtt://localhost mqtt-client=lgthinqtomqtt mqtt-topic=lgthinq
@@ -271,7 +271,7 @@ class Bridge:
             return refuse(f"{appliance.name}: a {appliance.type}, which this doesn't control")
         try:
             if "vacation" in r:
-                return refuse("vacation mode (LG's eco friendly) can't be set through LG's official API; it needs the older ThinQ v2 API, not set up yet")
+                return refuse("vacation mode (LG's eco friendly) can't be set from outside LG's app: LG's official API won't, and LG refuses it through its older ThinQ v2 API")
             if "target" in r:
                 locations = list(appliance.state()["target"])
                 location = str(r.get("location", locations[0] if len(locations) == 1 else "")).lower()

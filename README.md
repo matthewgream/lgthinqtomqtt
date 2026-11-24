@@ -23,7 +23,8 @@ where the appliances are: LG answers `NOT_SUPPORTED_COUNTRY` for any other.
 
 **Vacation mode** is LG's *eco friendly* mode (the app's vacation switch toggles `ecoFriendlyMode`, and it pins the targets at
 their warmest: here the fridge 7 °C, its usual 5 °C; the freezer −15 °C, its usual −18 °C). The official API reports it but
-won't set it (`NOT_PROVIDED_FEATURE`): a vacation request is refused, until the older ThinQ v2 API is set up for it.
+won't set it (`NOT_PROVIDED_FEATURE`), and LG refuses it through its older ThinQ v2 API too ("please consider using the
+official API"): a vacation request is refused, and vacation is switched in the app.
 
 Not affiliated with LG.
 
