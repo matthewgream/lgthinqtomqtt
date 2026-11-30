@@ -5,11 +5,14 @@
 #
 # Each appliance's profile and status come from LG's ThinQ Connect API through thinqconnect, LG's own SDK - as Home Assistant's
 # official LG integration uses it - and then follow live: LG pushes each status change and alert over MQTT (AWS IoT, with a client
-# certificate this registers), so there's no polling beyond an hourly check. It needs a personal access token
-# (https://connect-pat.lgthinq.com) in the token file, and the LG account's country (not necessarily the appliances').
+# certificate this registers), so there's no polling beyond an hourly check (published if it differs). It needs a personal access
+# token (https://connect-pat.lgthinq.com) in the token file, and the LG account's country (not necessarily the appliances').
+#
+# LG pushes only changes, so an idle appliance says nothing: every refresh seconds, on the clock (UTC: 00:00 and 12:00), each
+# appliance's status is read afresh, and published, changed or not.
 #
 #   <topic>/devices/<name>   retained, each appliance: {"id","name","type","model","vacation","door":"open|closed",
-#                            "target":{"fridge":5},"express","status":{...as LG reports it},"ts"} - all of them at start, then changes
+#                            "target":{"fridge":5},"express","status":{...as LG reports it},"ts"} - at start, on a change, each refresh
 #   <topic>/events           {"type":"door|vacation|target|express","device",...}; {"type":"alert","device","code":"DOOR_IS_OPEN"};
 #                            {"type":"request","ok":false,"error"} for a refused request
 #   <topic>/status           retained: online (connected to LG, its events live) / offline
@@ -21,7 +24,7 @@
 #
 # Settings: a key=value config file (--config <file>, default lgthinqtomqtt.cfg), each also a --key value flag:
 #   mqtt-server=mqtt://localhost mqtt-client=lgthinqtomqtt mqtt-topic=lgthinq
-#   thinq-token-file=/var/lib/lgthinqtomqtt/pat thinq-country=GB state-dir=/var/lib/lgthinqtomqtt resync=3600 debug=false
+#   thinq-token-file=/var/lib/lgthinqtomqtt/pat thinq-country=GB state-dir=/var/lib/lgthinqtomqtt resync=3600 refresh=43200 debug=false
 # -----------------------------------------------------------------------------------------------------------------------------------------
 
 import asyncio
@@ -91,6 +94,7 @@ TOKEN_FILE = Path(config.get("thinq-token-file", "/var/lib/lgthinqtomqtt/pat"))
 COUNTRY = config.get("thinq-country", "GB")
 STATE_DIR = Path(config.get("state-dir", "/var/lib/lgthinqtomqtt"))
 RESYNC = max(int(config.get("resync", "3600")), 300)
+REFRESH = max(int(config.get("refresh", "43200")), 60)
 DEBUG = config.get("debug", "false") in ("true", "1")
 
 logging.basicConfig(level=logging.DEBUG if DEBUG else logging.WARNING, format="%(name)s: %(message)s")
@@ -303,11 +307,11 @@ class Bridge:
 
     # ---- LG
 
-    async def refresh(self, appliance):
+    async def refresh(self, appliance, force=False):
         status = await self.api.async_get_device_status(appliance.id)
         if status:
             appliance.status = status
-            await self.update(appliance)
+            await self.update(appliance, force=force)
 
     async def subscribe(self, push):
         for appliance in self.appliances.values():
@@ -380,11 +384,17 @@ class Bridge:
         await self.status(True)
         try:
             last_resync = last_subscribe = time.time()
+            next_refresh = (int(time.time()) // REFRESH + 1) * REFRESH
             while True:
                 try:
                     self.message(await asyncio.wait_for(queue.get(), timeout=30))
                 except TimeoutError:
                     pass
+                if time.time() >= next_refresh:  # on the clock: read afresh, and published, changed or not
+                    next_refresh = (int(time.time()) // REFRESH + 1) * REFRESH
+                    last_resync = time.time()
+                    for appliance in self.appliances.values():
+                        await self.refresh(appliance, force=True)
                 if time.time() - last_resync > RESYNC:
                     last_resync = time.time()
                     for appliance in self.appliances.values():
@@ -454,7 +464,7 @@ class Bridge:
 
 
 async def main():
-    log(f"lgthinqtomqtt: LG ThinQ, to {MQTT_SERVER} {TOPIC}/#")
+    log(f"lgthinqtomqtt: LG ThinQ, to {MQTT_SERVER} {TOPIC}/#, refreshed every {REFRESH}s")
     bridge = Bridge()
     tasks = [asyncio.create_task(bridge.mqtt_forever()), asyncio.create_task(bridge.lg_forever())]
     stop = asyncio.Event()
