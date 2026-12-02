@@ -20,7 +20,8 @@ subscriptions are renewed every 12 hours, and removed when it stops.
 LG pushes only changes, and the hourly check publishes only a difference, so an idle appliance says nothing (a fridge can go
 days without a word). So every `refresh` seconds, on the clock (by default 00:00 and 12:00 UTC), each appliance's status is
 read afresh and published, changed or not: its topic is then never more than 12 hours old while LG answers, and an absence
-means something.
+means something. `lgthinq/status` is said again then too (its beat): said only at the connection, it would be gone from an
+archive's last few days while the bridge ran on.
 
 It needs a personal access token: [connect-pat.lgthinq.com](https://connect-pat.lgthinq.com), signed in with the LG account
 the appliances are on, every permission ticked; in the token file, root only. And the LG account's country — not necessarily
@@ -39,7 +40,7 @@ Not affiliated with LG.
 |---|---|---|
 | `lgthinq/devices/<name>` | yes | `{"id","name":"Fridge","type":"refrigerator","model","vacation":true,"door":"closed","target":{"fridge":7},"express":false,"status":{…as LG reports it},"ts"}` |
 | `lgthinq/events` | no | each change and alert — see below |
-| `lgthinq/status` | yes | `online` (connected to LG, its events live) or `offline` |
+| `lgthinq/status` | yes | `online` (connected to LG, its events live) or `offline`; again each `refresh` |
 | `lgthinq/request` | — | see below |
 
 `<name>` is the appliance's name in the app, in lower case (`fridge`, `freezer`). `target` is °C, by compartment.

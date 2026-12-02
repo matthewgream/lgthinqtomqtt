@@ -16,6 +16,7 @@
 #   <topic>/events           {"type":"door|vacation|target|express","device",...}; {"type":"alert","device","code":"DOOR_IS_OPEN"};
 #                            {"type":"request","ok":false,"error"} for a refused request
 #   <topic>/status           retained: online (connected to LG, its events live) / offline
+#                            - and afresh each refresh, its beat: a status said once, at the connection, is gone from a few days' archive
 #   <topic>/request          {"device":"fridge","target":5} (°C; "location" where there's more than one), {"device":"freezer","express":true},
 #                            {"device":"fridge","vacation":true}
 #
@@ -395,6 +396,7 @@ class Bridge:
                     last_resync = time.time()
                     for appliance in self.appliances.values():
                         await self.refresh(appliance, force=True)
+                    await self.status(True)  # its beat: still connected, said again - so the archive's days have it too
                 if time.time() - last_resync > RESYNC:
                     last_resync = time.time()
                     for appliance in self.appliances.values():
