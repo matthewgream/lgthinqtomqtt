@@ -38,12 +38,12 @@ Not affiliated with LG.
 
 | topic | retained | |
 |---|---|---|
-| `lgthinq/devices/<name>` | yes | `{"id","name":"Fridge","type":"refrigerator","model","vacation":true,"door":"closed","target":{"fridge":7},"express":false,"status":{…as LG reports it},"ts"}` |
+| `lgthinq/devices/<name>` | yes | `{"id","name":"Fridge","type":"refrigerator","model","vacation":true,"door":"closed","target":{"fridge":7},"range":{"fridge":{"min":1,"max":7}},"express":false,"status":{…as LG reports it},"ts"}` |
 | `lgthinq/events` | no | each change and alert — see below |
 | `lgthinq/status` | yes | `online` (connected to LG, its events live) or `offline`; again each `refresh` |
 | `lgthinq/request` | — | see below |
 
-`<name>` is the appliance's name in the app, in lower case (`fridge`, `freezer`). `target` is °C, by compartment.
+`<name>` is the appliance's name in the app, in lower case (`fridge`, `freezer`). `target` is °C, by compartment; `range`, each one's settable range (from the appliance's profile).
 
 Events:
 

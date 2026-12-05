@@ -12,7 +12,8 @@
 # appliance's status is read afresh, and published, changed or not.
 #
 #   <topic>/devices/<name>   retained, each appliance: {"id","name","type","model","vacation","door":"open|closed",
-#                            "target":{"fridge":5},"express","status":{...as LG reports it},"ts"} - at start, on a change, each refresh
+#                            "target":{"fridge":5},"range":{"fridge":{"min":1,"max":7}} (each target's, °C, as it can be set),
+#                            "express","status":{...as LG reports it},"ts"} - at start, on a change, each refresh
 #   <topic>/events           {"type":"door|vacation|target|express","device",...}; {"type":"alert","device","code":"DOOR_IS_OPEN"};
 #                            {"type":"request","ok":false,"error"} for a refused request
 #   <topic>/status           retained: online (connected to LG, its events live) / offline
@@ -181,6 +182,7 @@ class Appliance:
             "vacation": (s.get("ecoFriendly") or {}).get("ecoFriendlyMode"),
             "door": None if not doors else ("open" if "OPEN" in doors else "closed"),
             "target": target,
+            "range": {location: {"min": r.get("min"), "max": r.get("max")} for location in target if (r := self.target_range(location))},
             "express": refrigeration.get("expressFridge", refrigeration.get("expressMode")),
             "status": s,
         }
