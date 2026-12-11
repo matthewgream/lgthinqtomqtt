@@ -8,7 +8,7 @@
 # certificate this registers), so there's no polling beyond an hourly check (published if it differs). It needs a personal access
 # token (https://connect-pat.lgthinq.com) in the token file, and the LG account's country (not necessarily the appliances').
 #
-# LG pushes only changes, so an idle appliance says nothing: every refresh seconds, on the clock (UTC: 00:00 and 12:00), each
+# LG pushes only changes, so an idle appliance says nothing: every refresh seconds, on the clock (UTC: 00:00, 06:00, 12:00, 18:00), each
 # appliance's status is read afresh, and published, changed or not.
 #
 #   <topic>/devices/<name>   retained, each appliance: {"id","name","type","model","vacation","door":"open|closed",
@@ -26,7 +26,7 @@
 #
 # Settings: a key=value config file (--config <file>, default lgthinqtomqtt.cfg), each also a --key value flag:
 #   mqtt-server=mqtt://localhost mqtt-client=lgthinqtomqtt mqtt-topic=lgthinq
-#   thinq-token-file=/var/lib/lgthinqtomqtt/pat thinq-country=GB state-dir=/var/lib/lgthinqtomqtt resync=3600 refresh=43200 debug=false
+#   thinq-token-file=/var/lib/lgthinqtomqtt/pat thinq-country=GB state-dir=/var/lib/lgthinqtomqtt resync=3600 refresh=21600 debug=false
 # -----------------------------------------------------------------------------------------------------------------------------------------
 
 import asyncio
@@ -96,7 +96,7 @@ TOKEN_FILE = Path(config.get("thinq-token-file", "/var/lib/lgthinqtomqtt/pat"))
 COUNTRY = config.get("thinq-country", "GB")
 STATE_DIR = Path(config.get("state-dir", "/var/lib/lgthinqtomqtt"))
 RESYNC = max(int(config.get("resync", "3600")), 300)
-REFRESH = max(int(config.get("refresh", "43200")), 60)
+REFRESH = max(int(config.get("refresh", "21600")), 60)
 DEBUG = config.get("debug", "false") in ("true", "1")
 
 logging.basicConfig(level=logging.DEBUG if DEBUG else logging.WARNING, format="%(name)s: %(message)s")

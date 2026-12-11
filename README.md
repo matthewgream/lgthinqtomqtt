@@ -18,8 +18,8 @@ kept in the state directory), so it doesn't poll — beyond a status check every
 subscriptions are renewed every 12 hours, and removed when it stops.
 
 LG pushes only changes, and the hourly check publishes only a difference, so an idle appliance says nothing (a fridge can go
-days without a word). So every `refresh` seconds, on the clock (by default 00:00 and 12:00 UTC), each appliance's status is
-read afresh and published, changed or not: its topic is then never more than 12 hours old while LG answers, and an absence
+days without a word). So every `refresh` seconds, on the clock (by default 00:00, 06:00, 12:00 and 18:00 UTC), each appliance's status is
+read afresh and published, changed or not: its topic is then never more than 6 hours old while LG answers, and an absence
 means something. `lgthinq/status` is said again then too (its beat): said only at the connection, it would be gone from an
 archive's last few days while the bridge ran on.
 
@@ -93,7 +93,7 @@ A `key=value` config file (`--config <file>`, default `lgthinqtomqtt.cfg`); each
 | `thinq-country` | `GB` | the LG account's country |
 | `state-dir` | `/var/lib/lgthinqtomqtt` | its client id with LG |
 | `resync` | `3600` | seconds between status checks, published if it differs (min 300) |
-| `refresh` | `43200` | seconds between fresh reads, published changed or not (on the clock; min 60) |
+| `refresh` | `21600` | seconds between fresh reads, published changed or not (on the clock; min 60) |
 | `debug` | `false` | log every event, and the SDK's own debug |
 
 ## License
